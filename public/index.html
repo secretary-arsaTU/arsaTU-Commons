@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>arsaTU. — ศูนย์รวมระบบของชุมนุมค่ายอาสาพัฒนาชนบท มธ.</title>
+<meta name="description" content="รวมทุกระบบของชุมนุมค่ายอาสาพัฒนาชนบท มหาวิทยาลัยธรรมศาสตร์ ไว้ในที่เดียว พร้อมประกาศจากชุมนุมและพันธมิตร">
+<meta name="theme-color" content="#1b4d3a">
+<link rel="icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#123a2b;--g8:#1b4d3a;--g6:#2f7a58;--g1:#e6f0e9;--sun:#e8a05b;--sun2:#f6d9a8;--bg:#fbfcf9;--card:#fff;--ink:#16241d;--mut:#66786f;--line:#e2eae4;--sh:0 24px 50px -32px rgba(18,58,43,.5);--r:22px;--hd:'Prompt','Noto Sans Thai',sans-serif;--bd:'Noto Sans Thai','Prompt',system-ui,sans-serif}
+:root[data-theme=dark]{--bg:#0e1814;--card:#15241d;--ink:#e8f1eb;--mut:#9db3a7;--line:#25382f;--g1:#1b2f26;--sh:0 24px 50px -32px rgba(0,0,0,.9)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--bd);-webkit-font-smoothing:antialiased}
+img{max-width:100%}a{color:inherit}button{font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+/* nav */
+.nav{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:16px;height:66px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:0}.brand img{height:42px;width:auto;border-radius:8px;background:#fff;padding:3px}
+.brand b{font:700 1.25rem var(--hd);letter-spacing:-.01em}.brand b i{color:var(--sun);font-style:normal}.brand small{display:block;overflow:hidden;text-overflow:ellipsis;max-width:34vw;color:var(--mut);font-size:.7rem;line-height:1.2;letter-spacing:.04em;white-space:nowrap}
+.nav nav{margin-left:auto;display:flex;align-items:center;gap:6px}.nav nav a.l{padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--mut);font-weight:500;font-size:.94rem}.nav nav a.l:hover{background:var(--g1);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:11px 20px;font-weight:600;text-decoration:none;transition:.18s;white-space:nowrap}
+.btn.p{background:linear-gradient(135deg,var(--g8),var(--g6));color:#fff;box-shadow:0 10px 22px -12px rgba(27,77,58,.9)}.btn.p:hover{transform:translateY(-1px);box-shadow:0 14px 26px -12px rgba(27,77,58,.9)}
+.btn.s{background:var(--sun);color:#3b2410}.btn.s:hover{transform:translateY(-1px)}.btn.g{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3)}.btn.g:hover{background:rgba(255,255,255,.2)}.btn.o{background:var(--g1);color:var(--g8)}:root[data-theme=dark] .btn.o{color:#cfe8d9}
+.ic{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0}
+/* hero */
+.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(165deg,#2b6a4c 0%,#1b4d3a 48%,#0f3125 100%)}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding-top:70px;padding-bottom:150px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);padding:6px 14px;border-radius:999px;font-size:.84rem;color:var(--sun2)}
+.hero h1{font:700 clamp(2rem,4.6vw,3.5rem)/1.18 var(--hd);margin:18px 0 14px;letter-spacing:-.02em}.hero h1 em{font-style:normal;color:var(--sun)}
+.hero p.lead{font-size:1.08rem;color:rgba(255,255,255,.84);max-width:34em;margin:0 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.stats{display:flex;gap:26px;margin-top:34px}.stats b{display:block;font:700 1.9rem var(--hd);color:var(--sun2);line-height:1.1}.stats span{font-size:.82rem;color:rgba(255,255,255,.7)}
+.orb{position:absolute;right:6%;top:46px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#f9d9a6,#e8a05b 62%);box-shadow:0 0 0 34px rgba(232,160,91,.14),0 0 0 78px rgba(232,160,91,.07);z-index:1;animation:fl 9s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-12px)}}
+.mini{position:relative;display:grid;gap:12px;justify-self:end;width:min(360px,100%)}
+.mini .m{background:rgba(255,255,255,.95);color:var(--ink);border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 24px 40px -26px rgba(0,0,0,.6)}.mini .m:nth-child(2){margin-left:34px}.mini .m:nth-child(3){margin-left:12px}
+.mini .e{width:42px;height:42px;border-radius:13px;background:var(--g1);display:grid;place-items:center;font-size:1.3rem;flex:none}.mini b{display:block;font:600 .95rem var(--hd);line-height:1.3}.mini small{color:var(--mut);font-size:.78rem}
+.ridge{position:absolute;left:0;right:0;bottom:-1px;z-index:1;width:100%;height:auto;display:block}
+/* sections */
+section.s{padding:72px 0 8px}.sh{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.sh h2{font:700 clamp(1.6rem,3vw,2.2rem)/1.2 var(--hd);margin:0}.sh p{margin:6px 0 0;color:var(--mut);max-width:38em}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search{position:relative}.search input{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:11px 16px 11px 42px;width:240px;font:inherit;outline:0}.search input:focus{border-color:var(--g6);box-shadow:0 0 0 4px rgba(47,122,88,.14)}.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mut)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}.chip{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;padding:7px 15px;font-size:.9rem;font-weight:500}.chip:hover{border-color:var(--g6);color:var(--ink)}.chip.on{background:var(--g8);border-color:var(--g8);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:.22s;cursor:pointer;box-shadow:var(--sh);text-align:left;padding:0;color:inherit}
+.card:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--g6) 45%,var(--line))}
+.ph{position:relative;aspect-ratio:16/10;background:linear-gradient(135deg,var(--g8),var(--g6) 60%,#4e9a73);display:grid;place-items:center;overflow:hidden}
+.ph .em{font-size:3rem;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .5s}.ph img.ld{opacity:1}
+.ph .au{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.92);color:var(--g8);font-size:.74rem;font-weight:600;border-radius:999px;padding:3px 11px}
+.card .bd{padding:18px 20px 20px;display:flex;flex-direction:column;gap:6px;flex:1}.card .ct{font-size:.76rem;color:var(--g6);font-weight:600;letter-spacing:.03em}.card h3{font:600 1.15rem/1.35 var(--hd);margin:0}.card .tg{color:var(--ink);font-size:.93rem;font-weight:500}.card .ds{color:var(--mut);font-size:.9rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .go{margin-top:auto;padding-top:10px;color:var(--g6);font-weight:600;font-size:.92rem;display:flex;align-items:center;gap:6px}.card:hover .go svg{transform:translateX(4px)}.card .go svg{transition:.2s}
+.sk{background:linear-gradient(90deg,var(--g1),var(--card),var(--g1));background-size:200% 100%;animation:sk 1.3s infinite;border-radius:var(--r);height:330px;border:1px solid var(--line)}@keyframes sk{to{background-position:-200% 0}}
+.empty{border:2px dashed var(--line);border-radius:var(--r);padding:44px 20px;text-align:center;color:var(--mut)}
+/* news */
+.news{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.post{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;gap:16px;box-shadow:var(--sh);cursor:pointer;transition:.2s;text-align:left;color:inherit;width:100%}.post:hover{transform:translateY(-3px)}
+.post .th{width:112px;height:112px;border-radius:16px;object-fit:cover;flex:none;background:var(--g1)}
+.pill{display:inline-flex;font-size:.74rem;font-weight:600;border-radius:999px;padding:2px 11px;background:var(--g1);color:var(--g8)}.pill.t1{background:#fde8cf;color:#8a4b0e}.pill.t2{background:#dff3e6;color:#14663a}.pill.t3{background:#e0ecfb;color:#1d4f91}.pill.t4{background:#f3e3f7;color:#7b2b91}
+:root[data-theme=dark] .pill{filter:brightness(.92)}
+.post h3{font:600 1.05rem/1.4 var(--hd);margin:8px 0 4px}.post p{margin:0;color:var(--mut);font-size:.9rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.post .mt{display:flex;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:.8rem;margin-top:8px}
+.pin{color:var(--sun);font-size:.8rem;font-weight:600}
+.band{margin:56px 0 0;border-radius:28px;padding:34px 38px;color:#fff;background:linear-gradient(135deg,#1b4d3a,#2f7a58);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;box-shadow:var(--sh)}.band h3{font:700 1.5rem var(--hd);margin:0 0 4px}.band p{margin:0;color:rgba(255,255,255,.82);max-width:36em}
+/* footer */
+footer{margin-top:80px;background:var(--g9);color:rgba(255,255,255,.8);padding:42px 0 26px}footer .wrap{display:flex;gap:30px;justify-content:space-between;flex-wrap:wrap}
+footer b{color:#fff;font:600 1.05rem var(--hd)}footer p{margin:4px 0;font-size:.9rem}footer a{color:var(--sun2)}footer .cr{width:100%;border-top:1px solid rgba(255,255,255,.12);padding-top:16px;font-size:.8rem;color:rgba(255,255,255,.55);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(8,20,15,.6);backdrop-filter:blur(4px);z-index:60;display:none;align-items:center;justify-content:center;padding:18px}.ov.on{display:flex;animation:fi .2s}@keyframes fi{from{opacity:0}}
+.md{background:var(--card);color:var(--ink);border-radius:26px;width:min(640px,100%);max-height:92vh;overflow:auto;box-shadow:0 40px 80px -30px rgba(0,0,0,.7)}.md .x{position:absolute;right:14px;top:14px;z-index:3}
+.md .body{padding:26px 28px 28px}.md h2{font:700 1.45rem/1.3 var(--hd);margin:6px 0 8px}.md .ph{aspect-ratio:16/9}.md .rel{position:relative}
+.fld{margin-bottom:14px}.fld label{display:block;font-weight:600;font-size:.88rem;margin-bottom:5px}.fld label i{color:#c03b3b;font-style:normal}.fld input,.fld select,.fld textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:11px 14px;font:inherit;outline:0}.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--g6);box-shadow:0 0 0 4px rgba(47,122,88,.14)}.fld textarea{min-height:120px;resize:vertical}.fld small{color:var(--mut);font-size:.78rem}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hp{position:absolute;left:-9999px;opacity:0}
+.note{background:var(--g1);border-radius:14px;padding:12px 14px;font-size:.86rem;color:var(--mut);margin-bottom:14px}.err{background:#fdecec;color:#a32626;border-radius:12px;padding:10px 14px;font-size:.88rem;margin-bottom:12px}
+.pre{white-space:pre-wrap;word-break:break-word}
+.reveal{opacity:0;transform:translateY(14px);transition:.6s}.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+@media(max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}.hero .wrap{grid-template-columns:1fr;padding-bottom:130px}.mini{display:none}.orb{width:150px;height:150px;right:-20px;top:20px}.news{grid-template-columns:1fr}}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.nav nav a.l{display:none}.brand small{display:none}.search input{width:100%}.search{flex:1}.row2{grid-template-columns:1fr}.band{padding:26px 22px}.post .th{width:84px;height:84px}.md .body{padding:22px 20px}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+ <a class="brand" href="#top"><img src="/logo.png" alt=""><div><b id="bT">arsaTU<i>.</i></b><small id="bS">VOLUNTEER WORKSPACE</small></div></a>
+ <nav><a class="l" href="#systems">ระบบทั้งหมด</a><a class="l" href="#news">ประกาศ</a><a class="l" href="#about">เกี่ยวกับ</a>
+  <button class="btn p" id="openSub">ส่งประกาศ</button>
+  <button class="ic" id="thm" aria-label="สลับโหมดมืด"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></nav>
+</div></header>
+
+<section class="hero" id="top">
+ <div class="orb"></div>
+ <div class="wrap">
+  <div>
+   <span class="eyebrow">🌱 ศูนย์รวมระบบของชุมนุม</span>
+   <h1 id="hT">รวมทุกระบบของชุมนุม<br><em>ไว้ในที่เดียว</em></h1>
+   <p class="lead" id="hA">ดูได้ว่าชุมนุมของเราใช้ระบบอะไรบ้าง แต่ละระบบทำอะไร และติดตามประกาศจากชุมนุมและพันธมิตร</p>
+   <div class="cta"><a class="btn s" href="#systems">ดูระบบทั้งหมด</a><a class="btn g" href="#news">ประกาศล่าสุด</a></div>
+   <div class="stats"><div><b id="nS">–</b><span>ระบบ</span></div><div><b id="nP">–</b><span>ประกาศที่เปิดอยู่</span></div></div>
+  </div>
+  <div class="mini" id="mini" aria-hidden="true"></div>
+ </div>
+ <svg class="ridge" viewBox="0 0 1440 130" preserveAspectRatio="none" aria-hidden="true"><path d="M0 130V78l150-42 170 56 190-70 200 64 180-52 170 50 180-60 200 40v66z" fill="#2f7a58" opacity=".45"/><path d="M0 130V100l180-36 200 40 220-50 220 44 200-34 420 46v70z" fill="var(--bg)"/></svg>
+</section>
+
+<main class="wrap">
+ <section class="s" id="systems">
+  <div class="sh"><div><h2>ระบบของชุมนุม</h2><p>เลือกดูแต่ละระบบ ว่าทำอะไร ใช้สำหรับใคร และกดเข้าไปใช้งานได้ทันที</p></div>
+   <div class="tools"><label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" placeholder="ค้นหาระบบ…" autocomplete="off"></label></div></div>
+  <div class="chips" id="cats"></div>
+  <div class="grid" id="grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+ </section>
+
+ <section class="s" id="news">
+  <div class="sh"><div><h2>ประกาศ</h2><p>ข่าวสาร รับสมัคร และกิจกรรมจากชุมนุมและหน่วยงานที่เกี่ยวข้อง</p></div></div>
+  <div class="chips" id="tps"></div>
+  <div class="news" id="nws"></div>
+  <div class="band"><div><h3>มีเรื่องอยากประกาศถึงชาวค่าย?</h3><p>หน่วยงานหรือองค์กรภายนอกส่งประกาศได้ที่นี่ ทีมงานจะตรวจสอบก่อนเผยแพร่</p></div><button class="btn s" id="openSub2">ส่งประกาศ</button></div>
+ </section>
+
+ <section class="s" id="about"><div class="sh"><div><h2>เกี่ยวกับชุมนุม</h2><p id="aT">ชุมนุมค่ายอาสาพัฒนาชนบท มหาวิทยาลัยธรรมศาสตร์</p></div></div></section>
+</main>
+
+<footer><div class="wrap">
+ <div><b id="fC">ชุมนุมค่ายอาสาพัฒนาชนบท มหาวิทยาลัยธรรมศาสตร์</b><p id="fE">Volunteer Rural Development Camp Club, Thammasat University</p><p id="fA"></p><p id="fM"></p></div>
+ <div><b>ลิงก์</b><p><a href="#systems">ระบบทั้งหมด</a></p><p><a href="#news">ประกาศ</a></p><p><a href="/admin">สำหรับผู้ดูแล</a></p></div>
+ <div class="cr"><span>© ชุมนุมค่ายอาสาพัฒนาชนบท มหาวิทยาลัยธรรมศาสตร์</span><span>Powered by arsaTU.</span></div>
+</div></footer>
+
+<div class="ov" id="ov"><div class="md" id="md" style="position:relative"></div></div>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^https?:\/\//i.test(u||'')?u:'';
+const TC={'รับสมัคร':'t2','กิจกรรม':'t3','ข่าว':'t4','ประกาศ':'t1'};
+let D={systems:[],posts:[],types:[],cfg:{}},cat='ทั้งหมด',typ='ทั้งหมด',kw='';
+try{const t=localStorage.getItem('hubTheme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+$('#thm').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('hubTheme',n)}catch(e){}};
+const dt=s=>{try{return new Date(s).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}};
+function img(r,alt){return `<img src="/api/img?id=${encodeURIComponent(r.id)}" alt="" loading="lazy" onload="this.classList.add('ld')" onerror="this.remove()">`}
+function renderSys(){
+  const cats=['ทั้งหมด',...new Set(D.systems.map(s=>s.category).filter(Boolean))];
+  $('#cats').innerHTML=cats.length>2?cats.map(c=>`<button class="chip ${c===cat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join(''):'';
+  const k=kw.trim().toLowerCase(),L=D.systems.filter(s=>(cat==='ทั้งหมด'||s.category===cat)&&(!k||(s.name+s.tagline+s.desc+s.category).toLowerCase().includes(k)));
+  $('#grid').innerHTML=L.length?L.map(s=>`<button class="card reveal" data-id="${esc(s.id)}"><div class="ph"><span class="em">${esc(s.icon||'🌿')}</span>${img(s)}${s.audience?`<span class="au">${esc(s.audience)}</span>`:''}</div><div class="bd"><span class="ct">${esc(s.category)}</span><h3>${esc(s.name)}</h3>${s.tagline?`<div class="tg">${esc(s.tagline)}</div>`:''}<div class="ds">${esc(s.desc)}</div><span class="go">ดูรายละเอียด <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></button>`).join(''):`<div class="empty" style="grid-column:1/-1">${D.systems.length?'ไม่พบระบบที่ค้นหา':'ยังไม่มีระบบที่แสดง'}</div>`;
+  observe();
+}
+function renderNews(){
+  const ts=['ทั้งหมด',...new Set(D.posts.map(p=>p.type))];
+  $('#tps').innerHTML=ts.length>2?ts.map(c=>`<button class="chip ${c===typ?'on':''}" data-t="${esc(c)}">${esc(c)}</button>`).join(''):'';
+  const L=D.posts.filter(p=>typ==='ทั้งหมด'||p.type===typ);
+  $('#nws').innerHTML=L.length?L.map(p=>`<button class="post reveal" data-p="${esc(p.id)}">${safe(p.image)?`<img class="th" src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div style="min-width:0"><span class="pill ${TC[p.type]||''}">${esc(p.type)}</span> ${p.pinned?'<span class="pin">📌 ปักหมุด</span>':''}<h3>${esc(p.title)}</h3><p>${esc(p.body)}</p><div class="mt">${p.org?`<span>${esc(p.org)}</span>`:''}<span>${esc(dt(p.at))}</span></div></div></button>`).join(''):`<div class="empty" style="grid-column:1/-1">ยังไม่มีประกาศในขณะนี้</div>`;
+  observe();
+}
+function observe(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.reveal:not(.in)').forEach(e=>io.observe(e))}
+function chrome(){
+  const c=D.cfg||{};const t=c.siteTitle||'arsaTU.';$('#bT').innerHTML=esc(t.replace(/\.$/,''))+'<i>.</i>';$('#bS').textContent=(c.clubEn||'').toUpperCase().slice(0,60)||'VOLUNTEER WORKSPACE';
+  if(c.tagline){const w=c.tagline.split(' ');$('#hT').innerHTML=esc(c.tagline).replace(/(ไว้ในที่เดียว|ในที่เดียว)$/,'<br><em>$1</em>')}
+  if(c.about)$('#hA').textContent=c.about;
+  $('#aT').textContent=c.clubName||'';$('#fC').textContent=c.clubName||'';$('#fE').textContent=c.clubEn||'';$('#fA').textContent=c.address||'';
+  $('#fM').innerHTML=(c.emails||'').split(/[,\s]+/).filter(x=>x.includes('@')).map(m=>`<a href="mailto:${esc(m)}">${esc(m)}</a>`).join(' · ');
+  $('#nS').textContent=D.systems.length;$('#nP').textContent=D.posts.length;
+  $('#mini').innerHTML=D.systems.slice(0,3).map(s=>`<div class="m"><div class="e">${esc(s.icon||'🌿')}</div><div style="min-width:0"><b>${esc(s.name)}</b><small>${esc(s.tagline||s.category)}</small></div></div>`).join('');
+}
+function open_(h){$('#md').innerHTML=`<button class="ic x" aria-label="ปิด" onclick="shut()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`+h;$('#ov').classList.add('on');document.body.style.overflow='hidden'}
+function shut(){$('#ov').classList.remove('on');document.body.style.overflow=''}
+$('#ov').addEventListener('mousedown',e=>{if(e.target.id==='ov')shut()});document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
+function showSys(id){const s=D.systems.find(x=>x.id===id);if(!s)return;
+  open_(`<div class="rel"><div class="ph"><span class="em">${esc(s.icon||'🌿')}</span>${img(s)}</div></div><div class="body"><span class="pill">${esc(s.category)}</span> ${s.audience?`<span class="pill t3">สำหรับ: ${esc(s.audience)}</span>`:''}<h2>${esc(s.name)}</h2>${s.tagline?`<p style="margin:0 0 10px;font-weight:500">${esc(s.tagline)}</p>`:''}<p class="pre" style="color:var(--mut);margin:0 0 20px">${esc(s.desc)}</p><a class="btn p" href="${esc(safe(s.url))}" target="_blank" rel="noopener">เปิดระบบ <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>`)}
+function showPost(id){const p=D.posts.find(x=>x.id===id);if(!p)return;
+  open_(`${safe(p.image)?`<div class="rel"><img src="${esc(p.image)}" alt="" referrerpolicy="no-referrer" style="width:100%;max-height:300px;object-fit:cover;display:block" onerror="this.remove()"></div>`:''}<div class="body"><span class="pill ${TC[p.type]||''}">${esc(p.type)}</span><h2>${esc(p.title)}</h2><div style="color:var(--mut);font-size:.85rem;margin-bottom:14px">${p.org?esc(p.org)+' · ':''}${esc(dt(p.at))}</div><div class="pre">${esc(p.body)}</div>${p.contact?`<div class="note" style="margin-top:16px"><b>ติดต่อ:</b> ${esc(p.contact)}</div>`:''}${safe(p.link)?`<p style="margin:18px 0 0"><a class="btn p" href="${esc(p.link)}" target="_blank" rel="noopener nofollow ugc">ดูรายละเอียดเพิ่มเติม ↗</a></p>`:''}</div>`)}
+function showSub(){const t0=Date.now();
+  open_(`<div class="body"><h2>ส่งประกาศถึงชาวค่าย</h2><div class="note">ประกาศจะแสดงบนหน้านี้หลังทีมงานตรวจสอบแล้ว โปรดใส่ช่องทางติดต่อกลับเพื่อให้เราสอบถามได้หากจำเป็น</div><div class="err" id="fe" style="display:none"></div>
+  <form id="sf" autocomplete="off"><div class="hp"><label>เว็บไซต์ <input name="website" tabindex="-1"></label></div>
+  <div class="row2"><div class="fld"><label>ประเภท</label><select name="type">${(D.types.length?D.types:['ประกาศ','รับสมัคร','กิจกรรม','ข่าว','อื่น ๆ']).map(t=>`<option>${esc(t)}</option>`).join('')}</select></div><div class="fld"><label>หน่วยงาน/องค์กร <i>*</i></label><input name="org" maxlength="120" required></div></div>
+  <div class="fld"><label>หัวข้อ <i>*</i></label><input name="title" maxlength="140" required></div>
+  <div class="fld"><label>รายละเอียด <i>*</i></label><textarea name="body" maxlength="3000" required></textarea></div>
+  <div class="fld"><label>ช่องทางติดต่อกลับ <i>*</i></label><input name="contact" maxlength="200" placeholder="อีเมล / เบอร์โทร / LINE" required></div>
+  <div class="row2"><div class="fld"><label>ลิงก์เพิ่มเติม</label><input name="link" type="url" placeholder="https://…"></div><div class="fld"><label>ลิงก์รูปภาพประกอบ</label><input name="image" type="url" placeholder="https://…"></div></div>
+  <div class="fld"><label>แสดงจนถึงวันที่ (ไม่บังคับ)</label><input name="expires" type="date"></div>
+  <button class="btn p" id="sb" type="submit" style="width:100%;justify-content:center">ส่งประกาศ</button></form></div>`);
+  $('#sf').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.action='submit';f.t=t0;const b=$('#sb');b.disabled=true;b.textContent='กำลังส่ง…';$('#fe').style.display='none';
+    try{const r=await fetch('/api/hub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(f)}),j=await r.json();if(!r.ok||j.error)throw new Error(j.error||'ส่งไม่สำเร็จ');
+      $('#md').querySelector('.body').innerHTML=`<div style="text-align:center;padding:24px 4px"><div style="font-size:3rem">🌱</div><h2>ส่งประกาศเรียบร้อยแล้ว</h2><p style="color:var(--mut)">ขอบคุณครับ/ค่ะ ทีมงานจะตรวจสอบและเผยแพร่โดยเร็ว</p><button class="btn p" onclick="shut()">ปิด</button></div>`}
+    catch(x){$('#fe').textContent=x.message;$('#fe').style.display='block';b.disabled=false;b.textContent='ส่งประกาศ'}}}
+$('#openSub').onclick=$('#openSub2').onclick=showSub;
+document.addEventListener('click',e=>{const a=e.target.closest('[data-c],[data-t],[data-id],[data-p]');if(!a)return;
+  if(a.dataset.c){cat=a.dataset.c;renderSys()}else if(a.dataset.t){typ=a.dataset.t;renderNews()}else if(a.dataset.id)showSys(a.dataset.id);else if(a.dataset.p)showPost(a.dataset.p)});
+$('#q').oninput=e=>{kw=e.target.value;renderSys()};
+fetch('/api/hub').then(r=>r.json()).then(d=>{if(d.error)throw new Error(d.error);D=d;chrome();renderSys();renderNews();document.title=(d.cfg.siteTitle||'arsaTU.')+' — ศูนย์รวมระบบของชุมนุม'})
+.catch(e=>{$('#grid').innerHTML=`<div class="empty" style="grid-column:1/-1">โหลดข้อมูลไม่สำเร็จ: ${esc(e.message)}</div>`;$('#nws').innerHTML=''});
+</script>
+</body>
+</html>
