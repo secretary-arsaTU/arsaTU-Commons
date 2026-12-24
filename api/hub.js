@@ -22,7 +22,7 @@ const id = (p) => p + '_' + crypto.randomBytes(5).toString('hex');
 const ok = (res, o, code) => { res.statusCode = code || 200; res.setHeader('content-type', 'application/json; charset=utf-8'); res.end(JSON.stringify(o)); };
 function bodyOf(req) { let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } } return b && typeof b === 'object' ? b : {}; }
 
-function pubSystem(r) { return { id: r.id, name: r.name, tagline: r.tagline, desc: r.desc, category: r.category, url: r.url, icon: r.icon, audience: r.audience, hasImg: !!r.image, order: Number(r.order) || 0 }; }
+function pubSystem(r) { return { id: r.id, name: r.name, tagline: r.tagline, desc: r.desc, category: r.category, url: r.url, icon: r.icon, audience: r.audience, owner: r.owner, contact: r.contact, vis: r.vis === 'public' ? 'public' : 'member', hasImg: !!r.image, order: Number(r.order) || 0 }; }
 function pubPost(r) { return { id: r.id, type: r.type, title: r.title, body: r.body, org: r.org, contact: r.contact, link: r.link, image: r.image, at: r.pubAt || r.at, pinned: r.pinned === '1', expires: r.expires }; }
 const live = (r) => r.status === 'published' && (!r.expires || r.expires >= new Date().toISOString().slice(0, 10));
 
@@ -42,9 +42,10 @@ module.exports = async function (req, res) {
   try {
     if (req.method === 'GET') {
       const [sys, posts, cfg] = await Promise.all([st.read('Systems'), st.read('Posts'), st.config()]);
+      const onlyPub = new URL(req.url, 'http://x').searchParams.get('v') === 'public';   // มุมมองสำหรับบุคคลภายนอก
       res.setHeader('cache-control', 'public, s-maxage=30, stale-while-revalidate=120');
       const ps = posts.filter(live).map(pubPost).sort((a, b) => (b.pinned - a.pinned) || String(b.at).localeCompare(String(a.at)));
-      return ok(res, { cfg, systems: sys.filter((r) => r.status !== 'hide' && r.status !== 'deleted').sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0)).map(pubSystem), posts: ps, types: TYPES });
+      return ok(res, { cfg, systems: sys.filter((r) => r.status !== 'hide' && r.status !== 'deleted' && (!onlyPub || r.vis === 'public')).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0)).map(pubSystem), posts: ps, types: TYPES });
     }
     if (req.method !== 'POST') return ok(res, { error: 'method' }, 405);
     const b = bodyOf(req), a = String(b.action || '');
@@ -87,7 +88,7 @@ module.exports = async function (req, res) {
       const name = clip(b.name, 80); if (!name) throw new Error('กรุณาใส่ชื่อระบบ');
       const url = httpsUrl(b.url); if (!url) throw new Error('กรุณาใส่ลิงก์ระบบ (ขึ้นต้นด้วย https://)');
       const rows = await st.read('Systems', true), old = b.id ? rows.find((r) => r.id === b.id) : null;
-      const rec = { id: old ? old.id : id('sys'), order: Number(b.order) || (old ? old.order : rows.length + 1), name, tagline: clip(b.tagline, 120), desc: clip(b.desc, 800), category: clip(b.category, 40) || 'อื่น ๆ', url, image: httpsUrl(b.image), icon: clip(b.icon, 8), audience: clip(b.audience, 40), status: b.status === 'hide' ? 'hide' : 'show', updated: now };
+      const rec = { id: old ? old.id : id('sys'), order: Number(b.order) || (old ? old.order : rows.length + 1), name, tagline: clip(b.tagline, 120), desc: clip(b.desc, 800), category: clip(b.category, 40) || 'อื่น ๆ', url, image: httpsUrl(b.image), icon: clip(b.icon, 8), audience: clip(b.audience, 40), status: b.status === 'hide' ? 'hide' : 'show', updated: now, owner: clip(b.owner, 80), contact: clip(b.contact, 200), vis: b.vis === 'public' ? 'public' : 'member' };
       if (old) await st.update('Systems', old._row, rec); else await st.append('Systems', rec);
       return ok(res, { ok: true });
     }
@@ -113,8 +114,8 @@ module.exports = async function (req, res) {
       return ok(res, { ok: true });
     }
     if (a === 'cfgSave') {
-      const keys = ['siteTitle', 'tagline', 'about', 'clubName', 'clubEn', 'address', 'emails'], o = {};
-      keys.forEach((k) => { if (b[k] != null) o[k] = clip(b[k], 400); });
+      const keys = ['siteTitle', 'tagline', 'about', 'clubName', 'clubEn', 'address', 'emails', 'lineOA', 'instagram', 'facebook', 'aboutText', 'categories', 'audiences'], o = {};
+      keys.forEach((k) => { if (b[k] != null) o[k] = clip(b[k], k === 'aboutText' ? 2000 : 400); });
       await st.setConfig(o); return ok(res, { ok: true });
     }
     return ok(res, { error: 'ไม่รู้จักคำสั่ง' }, 400);

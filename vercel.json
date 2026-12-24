@@ -1,5 +1,24 @@
 {
-  "regions": ["sin1"],
-  "functions": { "api/*.js": { "maxDuration": 20 } },
-  "rewrites": [{ "source": "/admin", "destination": "/admin.html" }]
+  "regions": [
+    "sin1"
+  ],
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 20
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/s/:id",
+      "destination": "/api/og?id=:id"
+    },
+    {
+      "source": "/p",
+      "destination": "/api/og?id=p"
+    }
+  ]
 }
