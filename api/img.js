@@ -1,31 +1,12 @@
 'use strict';
 // รูปหน้าแรกของแต่ละระบบ (อัตโนมัติ): ใช้รูปที่แอดมินตั้งไว้ -> og:image ของเว็บ -> ภาพจับหน้าจอ (WordPress mShots)
-const dns = require('dns').promises, net = require('net');
 const st = require('../lib/store');
+const { getHtml, meta } = require('../lib/net');
 const cacheImg = {};
-
-function privateIp(a) {
-  if (net.isIPv6(a)) return /^(::1|fe80|fc|fd)/i.test(a);
-  const p = a.split('.').map(Number); return p[0] === 10 || p[0] === 127 || p[0] === 0 || (p[0] === 169 && p[1] === 254) || (p[0] === 172 && p[1] >= 16 && p[1] <= 31) || (p[0] === 192 && p[1] === 168);
-}
-async function safe(u) {
-  const x = new URL(u); if (!/^https?:$/.test(x.protocol)) return false;
-  if (net.isIP(x.hostname)) return !privateIp(x.hostname);
-  try { const r = await dns.lookup(x.hostname, { all: true }); return r.length > 0 && r.every((e) => !privateIp(e.address)); } catch (e) { return false; }
-}
 async function og(url) {
-  if (!(await safe(url))) return '';
-  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 5000);
-  try {
-    const r = await fetch(url, { signal: ctl.signal, redirect: 'follow', headers: { 'user-agent': 'arsaTU-Hub/1.0 (+preview)', accept: 'text/html' } });
-    if (!r.ok || !/html/i.test(r.headers.get('content-type') || '')) return '';
-    const html = (await r.text()).slice(0, 200000);
-    const m = html.match(/<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*>/i);
-    const c = m && m[0].match(/content=["']([^"']+)["']/i);
-    if (!c) return '';
-    const abs = new URL(c[1].replace(/&amp;/g, '&'), r.url).href;
-    return /^https?:/.test(abs) ? abs : '';
-  } catch (e) { return ''; } finally { clearTimeout(t); }
+  const g = await getHtml(url, 5000); if (!g) return '';
+  const c = meta(g.html, ['og:image', 'twitter:image']); if (!c) return '';
+  try { const abs = new URL(c, g.url).href; return /^https?:/.test(abs) ? abs : ''; } catch (e) { return ''; }
 }
 module.exports = async function (req, res) {
   try {

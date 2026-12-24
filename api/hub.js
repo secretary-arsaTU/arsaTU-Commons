@@ -2,6 +2,7 @@
 const crypto = require('crypto');
 const st = require('../lib/store');
 const { serviceEmail } = require('../lib/google');
+const { probe } = require('../lib/net');
 
 const TYPES = ['ประกาศ', 'รับสมัคร', 'กิจกรรม', 'ข่าว', 'อื่น ๆ'];
 const secret = () => (process.env.HUB_TOKEN_SECRET || process.env.HUB_ADMIN_KEY || '') + '|hub';
@@ -83,6 +84,11 @@ module.exports = async function (req, res) {
     if (a === 'admin') {
       const [sys, posts, cfg] = await Promise.all([st.read('Systems', true), st.read('Posts', true), st.config()]);
       return ok(res, { systems: sys.filter((r) => r.status !== 'deleted').sort((x, y) => (Number(x.order) || 0) - (Number(y.order) || 0)), posts: posts.sort((x, y) => String(y.at).localeCompare(String(x.at))), cfg, types: TYPES, service: serviceEmail(), sheet: process.env.HUB_SHEET_ID || '', ingest: !!process.env.HUB_API_KEY });
+    }
+    if (a === 'probe') {   // สำรวจลิงก์เพื่อเติมชื่อ/คำอธิบาย/ไอคอนอัตโนมัติ
+      const u = httpsUrl(b.url); if (!u) throw new Error('ลิงก์ไม่ถูกต้อง');
+      const r = await probe(u); if (!r.ok) throw new Error('เปิดลิงก์นี้ไม่ได้ (เว็บอาจต้องล็อกอิน หรือบล็อกการเข้าถึง)');
+      return ok(res, r);
     }
     if (a === 'sysSave') {
       const name = clip(b.name, 80); if (!name) throw new Error('กรุณาใส่ชื่อระบบ');
