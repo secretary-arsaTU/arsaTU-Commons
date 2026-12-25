@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const st = require('../lib/store');
 const { serviceEmail } = require('../lib/google');
 const { probe } = require('../lib/net');
+const { feed } = require('../lib/feed');
 
 const TYPES = ['ประกาศ', 'รับสมัคร', 'กิจกรรม', 'ข่าว', 'อื่น ๆ'];
 const secret = () => (process.env.HUB_TOKEN_SECRET || process.env.HUB_ADMIN_KEY || '') + '|hub';
@@ -42,11 +43,11 @@ function postFrom(b, src) {
 module.exports = async function (req, res) {
   try {
     if (req.method === 'GET') {
-      const [sys, posts, cfg] = await Promise.all([st.read('Systems'), st.read('Posts'), st.config()]);
+      const [sys, posts, cfg, fd] = await Promise.all([st.read('Systems'), st.read('Posts'), st.config(), feed()]);
       const onlyPub = new URL(req.url, 'http://x').searchParams.get('v') === 'public';   // มุมมองสำหรับบุคคลภายนอก
       res.setHeader('cache-control', 'public, s-maxage=30, stale-while-revalidate=120');
       const ps = posts.filter(live).map(pubPost).sort((a, b) => (b.pinned - a.pinned) || String(b.at).localeCompare(String(a.at)));
-      return ok(res, { cfg, systems: sys.filter((r) => r.status !== 'hide' && r.status !== 'deleted' && (!onlyPub || r.vis === 'public')).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0)).map(pubSystem), posts: ps, types: TYPES });
+      return ok(res, { cfg, systems: sys.filter((r) => r.status !== 'hide' && r.status !== 'deleted' && (!onlyPub || r.vis === 'public')).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0)).map(pubSystem), posts: ps, types: TYPES, depts: fd.depts });
     }
     if (req.method !== 'POST') return ok(res, { error: 'method' }, 405);
     const b = bodyOf(req), a = String(b.action || '');
@@ -82,8 +83,8 @@ module.exports = async function (req, res) {
     const now = new Date().toISOString();
 
     if (a === 'admin') {
-      const [sys, posts, cfg] = await Promise.all([st.read('Systems', true), st.read('Posts', true), st.config()]);
-      return ok(res, { systems: sys.filter((r) => r.status !== 'deleted').sort((x, y) => (Number(x.order) || 0) - (Number(y.order) || 0)), posts: posts.sort((x, y) => String(y.at).localeCompare(String(x.at))), cfg, types: TYPES, service: serviceEmail(), sheet: process.env.HUB_SHEET_ID || '', ingest: !!process.env.HUB_API_KEY });
+      const [sys, posts, cfg, fd] = await Promise.all([st.read('Systems', true), st.read('Posts', true), st.config(), feed(true)]);
+      return ok(res, { systems: sys.filter((r) => r.status !== 'deleted').sort((x, y) => (Number(x.order) || 0) - (Number(y.order) || 0)), posts: posts.sort((x, y) => String(y.at).localeCompare(String(x.at))), cfg, types: TYPES, feed: { depts: fd.depts, members: fd.members, linked: fd.linked, error: fd.error || '' }, service: serviceEmail(), sheet: process.env.HUB_SHEET_ID || '', ingest: !!process.env.HUB_API_KEY });
     }
     if (a === 'probe') {   // สำรวจลิงก์เพื่อเติมชื่อ/คำอธิบาย/ไอคอนอัตโนมัติ
       const u = httpsUrl(b.url); if (!u) throw new Error('ลิงก์ไม่ถูกต้อง');
