@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const st = require('../lib/store');
 const { serviceEmail } = require('../lib/google');
 const { probe } = require('../lib/net');
+const ai = require('../lib/ai');
 const { feed } = require('../lib/feed');
 
 const TYPES = ['ประกาศ', 'รับสมัคร', 'กิจกรรม', 'ข่าว', 'อื่น ๆ'];
@@ -47,7 +48,7 @@ module.exports = async function (req, res) {
       const onlyPub = new URL(req.url, 'http://x').searchParams.get('v') === 'public';   // มุมมองสำหรับบุคคลภายนอก
       res.setHeader('cache-control', 'public, s-maxage=30, stale-while-revalidate=120');
       const ps = posts.filter(live).map(pubPost).sort((a, b) => (b.pinned - a.pinned) || String(b.at).localeCompare(String(a.at)));
-      return ok(res, { cfg, systems: sys.filter((r) => r.status !== 'hide' && r.status !== 'deleted' && (!onlyPub || r.vis === 'public')).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0)).map(pubSystem), posts: ps, types: TYPES, depts: fd.depts });
+      return ok(res, { cfg, systems: sys.filter((r) => r.status !== 'hide' && r.status !== 'deleted' && (!onlyPub || r.vis === 'public')).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0)).map(pubSystem), posts: cfg.newsOn === '0' ? [] : ps, types: TYPES, depts: fd.depts, counts: { depts: fd.depts.length, members: Number(cfg.statMembers) || (fd.counts && fd.counts.members) || 0, camps: Number(cfg.statCamps) || (fd.counts && fd.counts.camps) || 0 } });
     }
     if (req.method !== 'POST') return ok(res, { error: 'method' }, 405);
     const b = bodyOf(req), a = String(b.action || '');
@@ -55,6 +56,7 @@ module.exports = async function (req, res) {
 
     if (a === 'submit') {   // บุคคลภายนอกส่งประกาศ -> รอตรวจ
       if (clip(b.website, 50)) return ok(res, { ok: true });   // honeypot
+      { const c = await st.config(); if (c.newsOn === '0' || c.subOn === '0') throw new Error('ขณะนี้ปิดรับประกาศชั่วคราว'); }
       if (Date.now() - Number(b.t || 0) < 3000) throw new Error('กรอกเร็วเกินไป กรุณาลองอีกครั้ง');
       if (limited('s:' + ip(req), 3, 3600 * 1000)) throw new Error('ส่งประกาศบ่อยเกินไป กรุณาลองใหม่ภายหลัง');
       const p = postFrom(b, 'public');
@@ -66,6 +68,7 @@ module.exports = async function (req, res) {
     if (a === 'ingest') {   // ระบบหลักของชุมนุมส่งประกาศเข้ามา (ใช้คีย์ HUB_API_KEY)
       const k = String(req.headers['x-api-key'] || '');
       if (!process.env.HUB_API_KEY || !same(k, process.env.HUB_API_KEY)) return ok(res, { error: 'unauthorized' }, 401);
+      if ((await st.config()).newsOn === '0') throw new Error('หัวข้อประกาศถูกปิดอยู่');
       const p = postFrom(b, 'api'), now = new Date().toISOString();
       const rec = Object.assign(p, { id: id('p'), status: 'published', at: now, pubAt: now, pinned: b.pinned ? '1' : '', note: '' });
       await st.append('Posts', rec);
@@ -84,12 +87,18 @@ module.exports = async function (req, res) {
 
     if (a === 'admin') {
       const [sys, posts, cfg, fd] = await Promise.all([st.read('Systems', true), st.read('Posts', true), st.config(), feed(true)]);
-      return ok(res, { systems: sys.filter((r) => r.status !== 'deleted').sort((x, y) => (Number(x.order) || 0) - (Number(y.order) || 0)), posts: posts.sort((x, y) => String(y.at).localeCompare(String(x.at))), cfg, types: TYPES, feed: { depts: fd.depts, members: fd.members, linked: fd.linked, error: fd.error || '' }, service: serviceEmail(), sheet: process.env.HUB_SHEET_ID || '', ingest: !!process.env.HUB_API_KEY });
+      return ok(res, { systems: sys.filter((r) => r.status !== 'deleted').sort((x, y) => (Number(x.order) || 0) - (Number(y.order) || 0)), posts: posts.sort((x, y) => String(y.at).localeCompare(String(x.at))), cfg, types: TYPES, feed: { depts: fd.depts, members: fd.members, linked: fd.linked, error: fd.error || '' }, service: serviceEmail(), sheet: process.env.HUB_SHEET_ID || '', ingest: !!process.env.HUB_API_KEY, ai: ai.enabled() });
     }
-    if (a === 'probe') {   // สำรวจลิงก์เพื่อเติมชื่อ/คำอธิบาย/ไอคอนอัตโนมัติ
+    if (a === 'probe') {   // อ่านเว็บแล้วให้ AI สรุปว่าระบบคืออะไร (ถ้าตั้ง ANTHROPIC_API_KEY) ไม่เช่นนั้นใช้การอ่านพื้นฐาน
       const u = httpsUrl(b.url); if (!u) throw new Error('ลิงก์ไม่ถูกต้อง');
-      const r = await probe(u); if (!r.ok) throw new Error('เปิดลิงก์นี้ไม่ได้ (เว็บอาจต้องล็อกอิน หรือบล็อกการเข้าถึง)');
-      return ok(res, r);
+      const hint = clip(b.hint, 400), r = await probe(u), cfg = await st.config();
+      if (!r.ok && !(hint && ai.enabled())) throw new Error('เปิดลิงก์นี้ไม่ได้ (เว็บอาจต้องล็อกอินหรือบล็อกการเข้าถึง) — พิมพ์คำใบ้สั้น ๆ ว่าระบบนี้คืออะไร แล้วลองอีกครั้ง');
+      if (ai.enabled()) {
+        const g = await ai.describe({ url: u, page: r.ok ? r : {}, hint, cats: cfg.categories || '', auds: cfg.audiences || '' });
+        return ok(res, Object.assign({ ok: true, smart: true, image: r.image || '' }, g));
+      }
+      if (hint) r.desc = hint;
+      return ok(res, Object.assign(r, { smart: false }));
     }
     if (a === 'sysSave') {
       const name = clip(b.name, 80); if (!name) throw new Error('กรุณาใส่ชื่อระบบ');
@@ -121,7 +130,7 @@ module.exports = async function (req, res) {
       return ok(res, { ok: true });
     }
     if (a === 'cfgSave') {
-      const keys = ['siteTitle', 'tagline', 'about', 'clubName', 'clubEn', 'address', 'emails', 'lineOA', 'instagram', 'facebook', 'aboutText', 'categories', 'audiences'], o = {};
+      const keys = ['siteTitle', 'tagline', 'about', 'clubName', 'clubEn', 'address', 'emails', 'phone', 'lineOA', 'instagram', 'facebook', 'tiktok', 'youtube', 'website', 'aboutText', 'categories', 'audiences', 'newsOn', 'subOn', 'statMembers', 'statCamps'], o = {};
       keys.forEach((k) => { if (b[k] != null) o[k] = clip(b[k], k === 'aboutText' ? 2000 : 400); });
       await st.setConfig(o); return ok(res, { ok: true });
     }
