@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const st = require('../lib/store');
 const { serviceEmail } = require('../lib/google');
 const { probe } = require('../lib/net');
-const ai = require('../lib/ai');
+const smart = require('../lib/smart');
 const { feed } = require('../lib/feed');
 
 const TYPES = ['ประกาศ', 'รับสมัคร', 'กิจกรรม', 'ข่าว', 'อื่น ๆ'];
@@ -87,18 +87,15 @@ module.exports = async function (req, res) {
 
     if (a === 'admin') {
       const [sys, posts, cfg, fd] = await Promise.all([st.read('Systems', true), st.read('Posts', true), st.config(), feed(true)]);
-      return ok(res, { systems: sys.filter((r) => r.status !== 'deleted').sort((x, y) => (Number(x.order) || 0) - (Number(y.order) || 0)), posts: posts.sort((x, y) => String(y.at).localeCompare(String(x.at))), cfg, types: TYPES, feed: { depts: fd.depts, members: fd.members, linked: fd.linked, error: fd.error || '' }, service: serviceEmail(), sheet: process.env.HUB_SHEET_ID || '', ingest: !!process.env.HUB_API_KEY, ai: ai.enabled() });
+      return ok(res, { systems: sys.filter((r) => r.status !== 'deleted').sort((x, y) => (Number(x.order) || 0) - (Number(y.order) || 0)), posts: posts.sort((x, y) => String(y.at).localeCompare(String(x.at))), cfg, types: TYPES, feed: { depts: fd.depts, members: fd.members, linked: fd.linked, error: fd.error || '' }, service: serviceEmail(), sheet: process.env.HUB_SHEET_ID || '', ingest: !!process.env.HUB_API_KEY });
     }
-    if (a === 'probe') {   // อ่านเว็บแล้วให้ AI สรุปว่าระบบคืออะไร (ถ้าตั้ง ANTHROPIC_API_KEY) ไม่เช่นนั้นใช้การอ่านพื้นฐาน
+    if (a === 'probe') {   // อ่านเว็บ → จับว่าระบบทำอะไร → เรียบเรียงใหม่ด้วยแม่แบบของเราเอง (ฟรี ไม่ใช้ AI ภายนอก)
       const u = httpsUrl(b.url); if (!u) throw new Error('ลิงก์ไม่ถูกต้อง');
       const hint = clip(b.hint, 400), r = await probe(u), cfg = await st.config();
-      if (!r.ok && !(hint && ai.enabled())) throw new Error('เปิดลิงก์นี้ไม่ได้ (เว็บอาจต้องล็อกอินหรือบล็อกการเข้าถึง) — พิมพ์คำใบ้สั้น ๆ ว่าระบบนี้คืออะไร แล้วลองอีกครั้ง');
-      if (ai.enabled()) {
-        const g = await ai.describe({ url: u, page: r.ok ? r : {}, hint, cats: cfg.categories || '', auds: cfg.audiences || '' });
-        return ok(res, Object.assign({ ok: true, smart: true, image: r.image || '' }, g));
-      }
-      if (hint) r.desc = hint;
-      return ok(res, Object.assign(r, { smart: false }));
+      if (!r.ok && !hint) throw new Error('เปิดลิงก์นี้ไม่ได้ (เว็บอาจต้องล็อกอินหรือบล็อกการเข้าถึง) — พิมพ์คำใบ้สั้น ๆ ว่าระบบนี้คืออะไร แล้วลองอีกครั้ง');
+      const g = smart.describe({ url: u, page: r.ok ? r : {}, hint, cats: cfg.categories || '', auds: cfg.audiences || '' });
+      if (!g) throw new Error('อ่านเว็บแล้วยังจับไม่ได้ว่าระบบนี้ทำอะไร (อาจเป็นหน้าล็อกอินที่ไม่มีข้อความ) — ใส่คำใบ้สั้น ๆ เช่น "ระบบเช็กชื่อกิจกรรม" แล้วลองอีกครั้ง');
+      return ok(res, Object.assign({ ok: true, smart: true, image: r.image || '' }, g, { title: g.title || '' }));
     }
     if (a === 'sysSave') {
       const name = clip(b.name, 80); if (!name) throw new Error('กรุณาใส่ชื่อระบบ');
@@ -130,7 +127,7 @@ module.exports = async function (req, res) {
       return ok(res, { ok: true });
     }
     if (a === 'cfgSave') {
-      const keys = ['siteTitle', 'tagline', 'about', 'clubName', 'clubEn', 'address', 'emails', 'phone', 'lineOA', 'instagram', 'facebook', 'tiktok', 'youtube', 'website', 'aboutText', 'categories', 'audiences', 'newsOn', 'subOn', 'statMembers', 'statCamps'], o = {};
+      const keys = ['siteTitle', 'tagline', 'about', 'clubName', 'clubEn', 'address', 'emails', 'phone', 'lineOA', 'instagram', 'facebook', 'tiktok', 'youtube', 'website', 'aboutText', 'aboutTags', 'heroClub', 'categories', 'audiences', 'newsOn', 'subOn', 'statMembers', 'statCamps'], o = {};
       keys.forEach((k) => { if (b[k] != null) o[k] = clip(b[k], k === 'aboutText' ? 2000 : 400); });
       await st.setConfig(o); return ok(res, { ok: true });
     }
